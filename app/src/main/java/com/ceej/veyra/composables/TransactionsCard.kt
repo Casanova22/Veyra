@@ -1,6 +1,7 @@
 
 package com.ceej.veyra.composables
 
+import android.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.ceej.common.model.Income
 import com.ceej.veyra.ui.theme.Fonts
 
 private data class TransactionPlaceholder(
@@ -111,15 +113,25 @@ fun TransactionsCard(
             }
 
             transactions.forEach { transaction ->
-                TransactionPlaceholderItem(transaction)
+                TransactionItem(
+                    title = transaction.title,
+                    date = transaction.date,
+                    amount = transaction.amount,
+                    icon = transaction.icon,
+                    isIncome = transaction.title == "Salary"
+                )
             }
         }
     }
 }
 
 @Composable
-private fun TransactionPlaceholderItem(
-    transaction: TransactionPlaceholder
+fun TransactionItem(
+    title: String,
+    date: String,
+    amount: String,
+    icon: ImageVector,
+    isIncome: Boolean = false
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -135,7 +147,7 @@ private fun TransactionPlaceholderItem(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = transaction.icon,
+                imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp)
@@ -148,7 +160,7 @@ private fun TransactionPlaceholderItem(
                 .padding(start = 12.dp)
         ) {
             Text(
-                text = transaction.title,
+                text = title,
                 style = Fonts.appMainFont().copy(
                     fontSize = MaterialTheme.typography.bodyMedium.fontSize,
                     color = MaterialTheme.colorScheme.onSurface
@@ -156,7 +168,7 @@ private fun TransactionPlaceholderItem(
             )
 
             Text(
-                text = transaction.date,
+                text = date,
                 style = Fonts.appMainFont().copy(
                     fontSize = MaterialTheme.typography.bodySmall.fontSize,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -165,10 +177,14 @@ private fun TransactionPlaceholderItem(
         }
 
         Text(
-            text = transaction.amount,
+            text = amount,
             style = Fonts.appMainFont().copy(
                 fontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                color = MaterialTheme.colorScheme.onSurface
+                color = if (isIncome) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                }
             )
         )
     }
